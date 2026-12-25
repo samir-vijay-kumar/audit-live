@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<!--
+  Audit Live · working prototype
+  Author: Samir Vijay Kumar
+  © 2026 Samir Vijay Kumar. All rights reserved.
+  Unofficial concept. Not affiliated with, or endorsed by, EY.
+  No EY logos or brand assets are used. Companies, people and figures are fictional.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Audit Live · prototype</title>
+<style>
+:root{
+  --ink:#2E2E38;--ink2:#1A1A24;--ink3:#3F3F4C;--y:#FFE600;--y-t:#FFF9B8;--g:#747480;--l:#C4C4CD;--bg:#F6F6FA;--card:#fff;--line:#E1E1E6;
+  --ok:#168736;--ok-t:#E3F2E7;--bad:#B9251C;--bad-t:#FBE7E5;--info:#155CB4;--info-t:#E6EEF8;
+  font-family:"Helvetica Neue",Arial,-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.strip{height:28px;background:var(--ink2);color:#fff;font-size:12px;display:flex;align-items:center;gap:10px;padding:0 14px}
+.strip span{opacity:.75}.strip a{color:#fff;opacity:.85;margin-left:auto}
+.embed .strip{display:none}
+/* top bar */
+.top{height:56px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:18px;padding:0 20px}
+.wm{font-weight:700;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.wm i{width:10px;height:10px;border-radius:50%;background:var(--y);display:inline-block;box-shadow:0 0 0 0 rgba(255,230,0,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,230,0,.55)}70%{box-shadow:0 0 0 8px rgba(255,230,0,0)}100%{box-shadow:0 0 0 0 rgba(255,230,0,0)}}
+.eng{font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc{font-size:11px;border:1px solid rgba(255,255,255,.35);padding:2px 8px;border-radius:2px;opacity:.85;white-space:nowrap}
+.role{margin-left:auto;display:flex;background:var(--ink3);border-radius:2px;padding:3px}
+.role button{padding:6px 12px;font-size:12.5px;font-weight:600;color:#D8D8DF;border-radius:2px;white-space:nowrap}
+.role button.on{background:var(--y);color:var(--ink)}
+/* shell */
+.shell{display:flex;height:calc(100% - 84px)}
+.embed .shell{height:calc(100% - 56px)}
+.nav{width:210px;flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.nav .who{padding:4px 10px 14px;font-size:12px;color:var(--g)}.nav .who b{display:block;color:var(--ink);font-size:14px}
+.nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:10px 12px;font-weight:600;color:var(--ink3);border-left:3px solid transparent}
+.nav button:hover{background:var(--bg)}
+.nav button.on{border-left-color:var(--y);background:var(--bg);color:var(--ink)}
+.nav .n{font-size:11px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 7px;font-weight:600}
+.nav .n.hot{background:var(--y);border-color:var(--y)}
+.nav .foot{margin-top:auto;font-size:11px;color:var(--g);padding:10px}
+.main{flex:1;overflow-y:auto;padding:22px 26px 40px;min-width:0}
+h1.v{font-size:22px;margin:0 0 4px;font-weight:700;letter-spacing:-.01em}
+.vs{color:var(--g);margin:0 0 18px}
+/* stage bar */
+.stages{display:flex;gap:3px;margin-bottom:14px}
+.stages div{flex:1;padding:8px 10px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--g);position:relative}
+.stages div b{display:block;color:var(--ink);font-size:13px}
+.stages .done{background:var(--ink);color:#C4C4CD;border-color:var(--ink)}.stages .done b{color:#fff}
+.stages .now{border:2px solid var(--ink);background:#fff}
+.stages .now::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:4px;background:var(--y)}
+.banner{display:flex;align-items:center;gap:14px;background:var(--y);padding:12px 16px;margin-bottom:16px}
+.banner b{font-size:15px}.banner span{flex:1}
+.banner.clear{background:var(--ok-t)}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;padding:9px 16px;font-weight:600;font-size:13px;border-radius:2px}
+.btn:hover{background:var(--ink2)}
+.btn.y{background:var(--y);color:var(--ink)}.btn.y:hover{background:#F2DA00}
+.btn.o{background:#fff;color:var(--ink);border:1.5px solid var(--ink);padding:7.5px 14.5px}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.lane{background:#EDEDF2;padding:10px;min-width:0}
+.lane h3{margin:2px 2px 10px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);display:flex;justify-content:space-between;align-items:baseline}
+.lane h3 span{font-size:26px;letter-spacing:-.02em;color:var(--ink);text-transform:none;transition:transform .3s}
+.lane h3 span.bump{transform:scale(1.25)}
+.it{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);padding:9px 10px;margin-bottom:7px;font-size:12.5px;transition:box-shadow .15s,transform .15s}
+.it:hover{box-shadow:0 4px 12px -6px rgba(46,46,56,.35);transform:translateY(-1px)}
+.it b{display:block;font-size:13px;margin-bottom:2px}
+.it small{color:var(--g);display:block}
+.it.blk{border-left:4px solid var(--y)}
+.it.new{animation:arrive .6s ease}
+@keyframes arrive{from{background:var(--y-t);transform:translateY(-6px);opacity:0}to{background:#fff;transform:none;opacity:1}}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;margin-right:4px;vertical-align:1px}
+.tag.b{background:var(--y)}.tag.ok{background:var(--ok-t);color:var(--ok)}.tag.i{background:var(--info-t);color:var(--info)}.tag.r{background:var(--bad-t);color:var(--bad)}.tag.g{background:var(--bg);color:var(--g);border:1px solid var(--line)}
+.more{font-size:12px;color:var(--g);padding:2px 4px}
+.areas{background:#fff;border:1px solid var(--line);padding:14px 16px;display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.areas h4{grid-column:1/-1;margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.ar{font-size:12.5px}.ar b{font-size:18px;display:block}
+.pb{height:5px;background:#E6E6EB;margin-top:6px}.pb i{display:block;height:5px;background:var(--ink);transition:width .6s}
+/* two col */
+.two{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.rl{background:#fff;border:1px solid var(--line)}
+.rl button{display:block;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
+.rl button b{display:block;font-size:13px}.rl button small{color:var(--g)}
+.rl button.on{background:var(--bg);box-shadow:inset 3px 0 0 var(--ink)}
+.panel{background:#fff;border:1px solid var(--line);padding:20px 22px}
+.req{display:grid;grid-template-columns:1fr 280px;gap:22px}
+.kick{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--g);font-weight:700;margin:0 0 4px}
+.req h2{font-size:20px;margin:0 0 12px;line-height:1.25}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px 12px;font-size:13px;margin-bottom:14px}.kv dt{color:var(--g)}.kv dd{margin:0}
+.ex{display:flex;gap:12px;align-items:center;background:var(--bg);padding:10px;margin-bottom:14px;font-size:12.5px}
+.doc{width:54px;height:68px;background:#fff;border:1px solid var(--l);position:relative;flex:none;padding:8px 6px}
+.doc i{display:block;height:3px;background:#D5D5DC;margin-bottom:4px}.doc i:nth-child(1){width:60%;background:var(--ink)}
+.drop{border:2px dashed var(--l);padding:18px;text-align:center;color:var(--g);margin-bottom:12px;transition:border-color .2s,background .2s}
+.drop:hover{border-color:var(--ink);background:var(--bg)}
+.drop b{color:var(--ink)}
+.files{margin:0 0 12px;padding:0;list-style:none}
+.files li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);margin-bottom:6px;font-size:12.5px;background:#fff}
+.files .pdf{font-size:10px;font-weight:700;background:var(--bad);color:#fff;padding:2px 4px}
+.chk{margin:0 0 12px}
+.chk div{display:flex;gap:10px;padding:8px 10px;font-size:13px;border-left:4px solid var(--ok);background:var(--ok-t);margin-bottom:6px;animation:arrive .4s ease both}
+.chk div.f{border-left-color:var(--ink);background:var(--y-t)}
+.chk div.run{border-left-color:var(--l);background:var(--bg);color:var(--g)}
+.chk .ic{font-weight:700;width:16px;flex:none}
+.spin{width:14px;height:14px;border:2px solid var(--l);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;flex:none;margin-top:2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.thread h4{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:0 0 8px}
+.msg{background:var(--bg);padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+.msg b{font-size:12px}.msg small{color:var(--g)}
+.msg.a{background:#fff;border:1px solid var(--line)}
+.reply{border:1px solid var(--line);padding:8px 10px;color:var(--g);font-size:12.5px;margin-top:8px}
+.hist{font-size:12px;color:var(--g);margin-top:14px;line-height:1.7}
+.note{font-size:12px;color:var(--g);margin-top:10px}
+/* evidence */
+.ev{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+.vid{background:#20202A;aspect-ratio:16/9;position:relative;display:flex;align-items:center;justify-content:center;color:#9A9AA6;overflow:hidden}
+.vid .rack{position:absolute;bottom:0;height:70%;width:18%;border:3px solid #4A4A58;border-bottom:0;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px}
+.vid .rack i{height:14%;background:#6A5A3A;border:1px solid #8A7A5A}
+.stamp{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.play{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;color:var(--ink);font-size:20px;z-index:1}
+.minis{display:flex;flex-direction:column;align-items:center}
+.minis .cap{font-size:12px;color:var(--g);margin-top:8px;text-align:center}
+.mphone{width:300px;height:600px;border-radius:40px;background:var(--ink2);padding:9px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.mphone .scr{width:100%;height:100%;border-radius:32px;overflow:hidden;background:#fff;position:relative}
+/* approvals */
+.ap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ap .panel h3{margin:4px 0 6px;font-size:17px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:8px 0}
+.imp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;font-size:12.5px}
+.imp div{background:var(--bg);padding:8px 10px}.imp b{display:block;font-size:15px}
+.quote{border-left:3px solid var(--y);padding:4px 12px;margin:12px 0;font-size:13px}
+.done-card{text-align:center;padding:30px 10px}
+.tick{width:52px;height:52px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:26px;margin:0 auto 10px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(26,26,36,.55);display:flex;align-items:center;justify-content:center;z-index:50;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal{background:#fff;width:min(440px,92vw);padding:22px;border-top:5px solid var(--y)}
+.modal h3{margin:0 0 8px;font-size:18px}
+/* auditor */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);padding:14px 16px}
+.kpi b{display:block;font-size:28px;letter-spacing:-.02em}
+.kpi small{color:var(--g);font-size:12px}
+.kpi .d{font-size:12px;color:var(--ok);font-weight:600}
+.queue .row{display:grid;grid-template-columns:1fr 230px 120px;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
+.queue .row:first-child{border-top:1px solid var(--line)}
+.queue .row b{display:block}.queue .row small{color:var(--g)}
+.queue h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin:18px 0 8px}
+.form label{display:block;font-size:12px;font-weight:700;color:var(--ink3);margin:12px 0 4px}
+.form input,.form textarea,.form select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--l);background:#fff;border-radius:0}
+.form textarea{min-height:60px;resize:vertical}
+.meter{background:var(--bg);padding:14px}
+.meter h4{margin:0 0 8px;font-size:13px}
+.meter .bar{display:flex;gap:4px;margin-bottom:10px}.meter .bar i{flex:1;height:6px;background:#DADAE0;transition:background .3s}.meter .bar i.on{background:var(--ink)}
+.meter .bar.full i.on{background:var(--ok)}
+.meter li{font-size:12.5px;margin:6px 0;list-style:none}
+.meter ul{padding:0;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 18px;font-size:13px;opacity:0;transition:.25s;z-index:60;border-left:4px solid var(--y);max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* phone flow (shared) */
+.ph{height:100%;display:flex;flex-direction:column;background:#fff;font-size:13.5px;position:relative}
+.ph-top{background:var(--ink);color:#fff;padding:14px 16px 12px;display:flex;align-items:center;gap:10px}
+.ph-top .wm{font-size:15px}
+.ph-top small{margin-left:auto;font-size:10px;opacity:.75;border:1px solid rgba(255,255,255,.35);padding:1px 6px}
+.ph-b{flex:1;overflow-y:auto;padding:14px 16px}
+.ph-f{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.ph-f .btn{justify-content:center;padding:12px}
+.ph-f .btn.o{padding:10.5px}
+.ph h2{font-size:19px;margin:4px 0 10px;line-height:1.25}
+.ph .li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.box{width:18px;height:18px;border:1.5px solid var(--ink);flex:none;display:grid;place-items:center;font-size:12px;font-weight:700}
+.box.on{background:var(--ink);color:#fff}.box.w{border-color:var(--ink);background:var(--y)}
+.tip{background:var(--bg);padding:10px;font-size:12.5px;margin-top:12px}
+.cam{background:#111;margin:-14px -16px 12px;height:300px;position:relative;overflow:hidden}
+.cam .vid{aspect-ratio:auto;height:100%}
+.rec{position:absolute;top:10px;left:10px;background:var(--bad);color:#fff;font-size:11px;padding:2px 8px;font-weight:700;display:flex;gap:6px;align-items:center}
+.rec i{width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.guide{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);font-size:11px;padding:6px 8px;max-width:150px}
+.prog{height:4px;background:#333;position:absolute;left:0;right:0;bottom:0}.prog i{display:block;height:4px;background:var(--y);width:0;transition:width .2s linear}
+.tabs{display:flex;border-top:1px solid var(--line);background:#fff}
+.tabs button{flex:1;padding:10px 0 12px;font-size:11.5px;font-weight:600;color:var(--g);border-top:3px solid transparent}
+.tabs button.on{color:var(--ink);border-top-color:var(--y)}
+.pcard{border:1px solid var(--line);padding:12px;margin-bottom:10px}
+.pcard b{display:block;margin-bottom:2px}.pcard small{color:var(--g)}
+.pcard .acts{margin-top:10px}
+.pcard.blk{border-left:4px solid var(--y)}
+/* phone-only layout */
+.phone-only .top,.phone-only .shell,.phone-only .strip{display:none}
+#P{display:none;height:100%}
+.phone-only #P{display:block}
+.phone-only{background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="strip" role="note"><b>Audit Live</b><span>Unofficial concept by Samir Vijay Kumar · not affiliated with EY · fictional data</span><a href="../">About this concept</a></div>
+<header class="top">
+  <div class="wm"><i aria-hidden="true"></i>Audit Live</div>
+  <div class="eng">Northwind Foods Ltd · FY 2026-27 statutory audit</div>
+  <span class="uc">Unofficial concept</span>
+  <div class="role" role="tablist" aria-label="Switch side">
+    <button id="rc" role="tab" class="on" data-role="client">Client · Meera</button>
+    <button id="ra" role="tab" data-role="auditor">Auditor · Rohan</button>
+  </div>
+</header>
+<div class="shell"><nav class="nav" id="nav" aria-label="Sections"></nav><main class="main" id="main" tabindex="-1"></main></div>
+<div id="P"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* Audit Live prototype · Author: Samir Vijay Kumar · © 2026. Unofficial concept, not affiliated with EY. */
+(function(){
+var Q=new URLSearchParams(location.search),EMBED=Q.has("embed");
+if(EMBED)document.body.classList.add("embed");
+var FORCE_PHONE=Q.get("device")==="phone",FORCE_DESK=Q.get("device")==="desktop";
+function narrow(){return FORCE_PHONE||(!FORCE_DESK&&window.innerWidth<900)}
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---------- data (fictional) ---------- */
+var REQ={
+ "R-114":{t:"HDFC current account statements, Apr 2026 to Mar 2027",area:"Cash & bank",owner:"Anil (Treasury)",due:"Thu",blk:true,lane:"you",
+   why:"To match closing cash to the bank's own record.",fmt:"Bank-issued PDF, all 12 months, one file per account",per:"1 Apr 2026 to 31 Mar 2027",
+   files:["HDFC_50200118_FY27.pdf","HDFC_50200342_FY27.pdf"],
+   checks:[["ok","Account …118: 12 of 12 months, bank-issued"],["f","Account …342: <b>March is missing.</b> The file ends on 28 Feb 2027."],["ok","Closing balance matches your trial balance for …118"]],
+   fix:"HDFC_50200342_Mar27.pdf",fixed:"Account …342: 12 of 12 months after adding March",
+   thread:[["a","Rohan Sen · auditor","Mon","Please include both current accounts, not just the main one."],["c","Meera Iyer","Mon","Assigned to Anil."],["c","Anil","today","Uploading now."]]},
+ "R-121":{t:"Payroll register, March 2027",area:"Payroll",owner:"Priya (HR ops)",due:"Fri",lane:"you",
+   why:"To test that salaries paid match the approved headcount.",fmt:"Excel export from the payroll system, with employee IDs",per:"March 2027",
+   files:["Payroll_Register_Mar27.xlsx"],checks:[["ok","Covers March 2027, 1 to 31"],["ok","Employee IDs present on all 412 rows"],["ok","Total net pay matches the bank payment file"]],
+   thread:[["a","Rohan Sen · auditor","Tue","An export is fine, a PDF print is not."]]},
+ "R-130":{t:"25 sales invoices from the sample list",area:"Revenue",owner:"Kavya (AR)",due:"Mon",lane:"proof",
+   why:"To check that sales were real and recorded in the right period.",fmt:"Invoice PDF plus proof of delivery for each sample",per:"Sample list attached by auditor",
+   files:["Invoices_sample_25.zip"],checks:[["ok","25 of 25 invoice numbers match the sample list"],["ok","Proof of delivery found for 25 of 25"],["ok","All dates fall in FY 2026-27"]],
+   thread:[["a","Rohan Sen · auditor","Wed","Sample list attached. Delivery notes can be scanned copies."]]}
+};
+var S;
+function reset(){S={role:"client",view:"overview",req:"R-114",up:{},fixed:{},sent:{},video:"waiting",approved:false,rep:false,aview:"engage",acc:{},clar:{per:false},rsent:false,
+  ph:{tab:"site",step:"brief",t:0},lanes:{you:14,proof:6,approve:3,review:9,done:212}}}
+reset();
+
+/* ---------- helpers ---------- */
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},2600)}
+function blocking(){var n=0;if(!S.sent["R-114"])n++;if(S.video!=="sent")n++;if(!S.approved)n++;return n}
+function post(){try{if(parent!==window)parent.postMessage({al:"state",role:S.role,view:S.view},location.origin)}catch(e){}}
+
+/* ---------- desktop nav ---------- */
+function nav(){
+  var n=$("#nav"),h;
+  if(S.role==="client"){
+    h='<div class="who"><b>Meera Iyer</b>Financial Controller, Northwind Foods</div>'+
+      b("overview","Overview","")+b("requests","Requests",S.lanes.you,blocking()&&!S.sent["R-114"])+b("evidence","On-site evidence",S.video==="sent"?0:1,S.video!=="sent")+b("approvals","Approvals",S.approved?(S.rep?0:1):2,!S.approved);
+  }else{
+    h='<div class="who"><b>Rohan Sen</b>Audit senior (auditor side)</div>'+
+      b("engage","Engagement","")+b("review","Review queue",qcount(),qcount()>0)+b("raise","Raise a request","");
+  }
+  h+='<div class="foot">Fictional company and people.<br>Unofficial concept.</div>';
+  n.innerHTML=h;
+  n.querySelectorAll("button").forEach(function(x){x.onclick=function(){go(x.dataset.v)}});
+  function b(v,l,c,hot){var on=(S.role==="client"?S.view:S.aview)===v;return '<button data-v="'+v+'" class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+'>'+l+(c!==""&&c!==undefined?'<span class="n'+(hot?" hot":"")+'">'+c+'</span>':'')+'</button>'}
+}
+function go(v){if(S.role==="client")S.view=v;else S.aview=v;render();$("#main").scrollTop=0;post()}
+
+function qcount(){var n=0;["V","R-099","R-102"].concat(Object.keys(S.sent)).forEach(function(k){if(!S.acc[k]&&(k!=="V"||S.video==="sent"))n++});return n}
+/* ---------- client: overview ---------- */
+function vOverview(){
+  var bl=blocking();
+  var you=[],proof=[],appr=[],done=[];
+  if(!S.sent["R-114"])you.push(it("R-114",'<span class="tag b">Blocking</span>Bank statements, HDFC ×2','Anil (Treasury) · due Thu',true,"requests"));
+  if(!S.sent["R-121"])you.push(it("R-121","Payroll register, March","Priya (HR ops) · due Fri",false,"requests"));
+  you.push('<div class="more">+ '+(S.lanes.you-you.length)+' more</div>');
+  if(S.video!=="sent")proof.push(it("V","<span class=\"tag b\">Blocking</span>Stock count video, Nashik Bay 4","On site · Ravi · due today 6 PM",true,"evidence"));
+  proof.push(it("R-130","25 sales invoices from the sample","Kavya (AR) · due Mon",false,"requests"));
+  proof.push('<div class="more">+ 4 more</div>');
+  if(!S.approved)appr.push(it("A1",'<span class="tag b">Blocking</span>Adjustment: provision for returns','₹18.4 lakh · proposed by auditor',true,"approvals"));
+  if(!S.rep)appr.push(it("A2","Management representation letter","Draft for your sign-off",false,"approvals"));
+  if(!appr.length)appr.push('<div class="more">Nothing waiting on you</div>');
+  Object.keys(S.sent).forEach(function(k){done.push('<div class="it new"><span class="tag i">In review</span><b>'+esc(REQ[k].t.split(",")[0])+'</b><small>Sent to auditor · checked first</small></div>')});
+  if(S.video==="sent")done.push('<div class="it new"><span class="tag i">In review</span><b>Stock count video, Bay 4</b><small>Time and place stamped</small></div>');
+  if(S.approved)done.push('<div class="it new"><span class="tag ok">Done</span><b>Provision for returns approved</b><small>By Meera Iyer · just now</small></div>');
+  done.push('<div class="it"><span class="tag ok">Done</span><b>Fixed asset register</b><small>Accepted first time</small></div>');
+  var extra=Object.keys(S.sent).length+(S.video==="sent"?1:0)+(S.approved?1:0),doneN=S.lanes.done+extra;
+  done.push('<div class="more">+ '+(doneN-done.length)+' more</div>');
+  var pct=function(a,b){return Math.round(a/b*100)};
+  var inv=S.video==="sent"?64:48,cash=S.sent["R-114"]?78:60;
+  return '<h1 class="v">Good afternoon, Meera</h1><p class="vs">Fieldwork, day 6 of 10. Here is what moves the audit forward today.</p>'+
+  '<div class="stages" aria-label="Audit stages"><div class="done"><b>Planning ✓</b>Sep</div><div class="done"><b>Interim ✓</b>Nov</div><div class="now"><b>Fieldwork</b>You are here · 6 of 10 days</div><div><b>Review</b>from 6 Jan</div><div><b>Sign-off</b>target 20 Jan</div></div>'+
+  (bl?'<div class="banner" role="status"><span><b>'+bl+' item'+(bl>1?'s are':' is')+' blocking fieldwork.</b> Clear '+(bl>1?'these':'this')+' first and the team can keep testing.</span><button class="btn" id="showb">Show me</button></div>'
+     :'<div class="banner clear" role="status"><span><b>Nothing is blocking fieldwork.</b> The audit team can keep testing. Next due: invoices, Monday.</span></div>')+
+  '<div class="lanes">'+lane("you","Waiting on you",S.lanes.you-(S.sent["R-114"]?1:0)-(S.sent["R-121"]?1:0),you)+lane("proof","Proof requested",S.lanes.proof-(S.video==="sent"?1:0),proof)+lane("approve","Awaiting your approval",appr.length&&appr[0].indexOf("more")<0?appr.length:0,appr)+lane("done","Done or in review",doneN,done)+'</div>'+
+  '<div class="areas"><h4>Progress by area</h4>'+area("Revenue",72)+area("Inventory",inv)+area("Payroll",S.sent["R-121"]?96:90)+area("Fixed assets",100)+area("Cash & bank",cash)+area("Tax",55)+'</div>';
+  function it(id,t,s,blk,v){return '<button class="it'+(blk?" blk":"")+'" data-go="'+v+'" data-id="'+id+'"><b>'+t+'</b><small>'+s+'</small></button>'}
+  function lane(k,t,n,a){return '<section class="lane" aria-label="'+t+'"><h3>'+t+'<span>'+n+'</span></h3>'+a.join("")+'</section>'}
+  function area(n,p){return '<div class="ar">'+n+'<b>'+p+'%</b><div class="pb"><i style="width:'+p+'%"></i></div></div>'}
+}
+
+/* ---------- client: requests ---------- */
+function vRequests(){
+  var id=S.req,r=REQ[id];
+  var list=Object.keys(REQ).map(function(k){var x=REQ[k];return '<button data-req="'+k+'" class="'+(k===id?"on":"")+'"><b>'+(x.blk&&!S.sent[k]?'<span class="tag b">Blocking</span>':S.sent[k]?'<span class="tag i">In review</span>':'')+esc(x.t.split(",")[0])+'</b><small>'+k+' · '+esc(x.area)+' · due '+x.due+'</small></button>'}).join("")+
+    '<button disabled><b style="color:#9A9AA6">+ 17 more open requests</b><small>Sorted by what blocks fieldwork</small></button>';
+  var body;
+  if(S.sent[id]){
+    body='<div class="done-card"><div class="tick">✓</div><h2 style="font-size:19px;margin:0 0 6px">Sent to Rohan for review</h2><p class="vs">Checked before sending, so it should be accepted first time. You will see it in "Done or in review".</p><button class="btn o" data-go="overview">Back to overview</button></div>';
+  }else{
+    var up=S.up[id],chk="",fx=S.fixed[id];
+    if(up==="run")chk='<div class="chk"><div class="run"><span class="spin"></span>Checking periods, pages and totals…</div></div>';
+    else if(up==="done"){
+      chk='<p class="kick">Upload check · AI-assisted</p><div class="chk">'+r.checks.map(function(c){
+        if(c[0]==="f"&&fx)return '<div><span class="ic">✓</span><span>'+r.fixed+'</span></div>';
+        return '<div class="'+(c[0]==="f"?"f":"")+'"><span class="ic">'+(c[0]==="f"?"!":"✓")+'</span><span>'+c[1]+'</span></div>'}).join("")+'</div>';
+    }
+    var hasFlag=r.checks.some(function(c){return c[0]==="f"})&&!fx;
+    var files=up?'<ul class="files">'+r.files.concat(fx?[r.fix]:[]).map(function(f){return '<li><span class="pdf">'+(/xlsx$/.test(f)?"XLS":/zip$/.test(f)?"ZIP":"PDF")+'</span>'+esc(f)+'<small style="margin-left:auto;color:#747480">just now</small></li>'}).join("")+'</ul>':'';
+    var acts=up==="done"?(hasFlag?'<div class="acts"><button class="btn y" id="fix">Add the March statement</button><button class="btn o" id="sendnote">Send with a note</button></div>':'<div class="acts"><button class="btn y" id="send">Send to auditor</button><span class="note" style="margin:8px 0 0">Everything checks out.</span></div>'):'';
+    body='<div class="req"><div><p class="kick">'+id+' · '+esc(r.area)+(r.blk?' · <span class="tag b">Blocking fieldwork</span>':'')+'</p><h2>'+esc(r.t)+'</h2>'+
+      '<dl class="kv"><dt>Why</dt><dd>'+esc(r.why)+'</dd><dt>Format</dt><dd>'+esc(r.fmt)+'</dd><dt>Period</dt><dd>'+esc(r.per)+'</dd><dt>Owner</dt><dd><b>'+esc(r.owner)+'</b> · <u style="cursor:pointer">change</u></dd><dt>Due</dt><dd>'+r.due+'</dd></dl>'+
+      '<div class="ex"><div class="doc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><b>What "done" looks like</b><br>An accepted example from last year\'s audit, with the parts that matter marked.</div></div>'+
+      (up?'':'<button class="drop" id="drop" style="width:100%"><b>Drop files here</b> or choose from your drive<br><small>Prototype: click to upload sample files</small></button>')+files+chk+acts+'</div>'+
+      '<aside class="thread"><h4>Conversation</h4><p class="note" style="margin:0 0 8px">One thread per request. No email.</p>'+r.thread.map(function(m){return '<div class="msg '+(m[0]==="a"?"a":"")+'"><b>'+esc(m[1])+'</b> <small>· '+m[2]+'</small><br>'+esc(m[3])+'</div>'}).join("")+'<div class="reply">Write a reply…</div><div class="hist"><b>History</b><br>Raised 2 Dec · Assigned 2 Dec'+(up?' · Uploaded today':'')+'</div></aside></div>';
+  }
+  return '<h1 class="v">Requests</h1><p class="vs">Every request says why it is needed and what "done" looks like.</p><div class="two"><div class="rl" role="list">'+list+'</div><div class="panel">'+body+'</div></div>';
+}
+function upload(id){S.up[id]="run";render();setTimeout(function(){S.up[id]="done";render()},1500)}
+
+/* ---------- client: evidence ---------- */
+function vEvidence(){
+  var sent=S.video==="sent";
+  return '<h1 class="v">On-site evidence</h1><p class="vs">Photos, videos and logs from your sites. Time and place are stamped, so they count as audit evidence.</p>'+
+  '<div class="ev"><div class="panel"><p class="kick">Proof requested by Rohan Sen · due today 6 PM</p><h2 style="margin:0 0 10px;font-size:19px">Stock count video, Bay 4, Nashik warehouse</h2>'+
+  (sent?'<div class="vid">'+racks()+'<span class="play" aria-hidden="true">▶</span><span class="stamp">25 Dec 2026 · 10:42 IST · Nashik WH · 1:58</span></div>'+
+     '<div class="chk" style="margin-top:12px"><div><span class="ic">✓</span>Bay sign and rack numbers visible</div><div><span class="ic">✓</span>Racks A, B, C and D counted (D added on site)</div><div><span class="ic">✓</span>Count sheet signed by Ravi Patil</div></div><p class="note">Forwarded to the auditor automatically. Status: <span class="tag i">In review</span></p>'
+   :'<div class="vid" style="background:#EDEDF2;color:#747480">Waiting for Ravi\'s video</div><p class="note">Ravi got a brief with a checklist on his phone. Try his side on the right.</p>')+
+  '<h4 class="kick" style="margin-top:18px">Other site evidence</h4><div class="rl"><button><b><span class="tag ok">Accepted</span>Fixed asset tags, Pune plant</b><small>14 photos · 18 Dec</small></button><button><b><span class="tag ok">Accepted</span>Cold store temperature log</b><small>CSV · 12 Dec</small></button></div></div>'+
+  '<div class="minis"><div class="mphone"><div class="scr" id="mini"></div></div><p class="cap">Ravi\'s phone (live). Tap through his side.</p></div></div>';
+}
+function racks(){return [8,30,52,74].map(function(l){return '<div class="rack" style="left:'+l+'%"><i></i><i></i><i></i><i></i></div>'}).join("")}
+
+/* ---------- client: approvals ---------- */
+function vApprovals(){
+  var a1=S.approved?'<div class="panel done-card"><div class="tick">✓</div><h3>Provision for returns approved</h3><p class="vs">Logged with your name and time. Rohan has been told.</p></div>':
+  '<div class="panel"><p class="kick"><span class="tag b">Blocking</span> Proposed adjustment · from Rohan Sen</p><h3>Provision for returns</h3><div class="big">₹18.4 lakh</div>'+
+  '<div class="imp"><div>Profit before tax<b>−₹18.4 lakh (−0.6%)</b></div><div>Accounts affected<b>Revenue, Provisions</b></div></div>'+
+  '<div class="quote">"Returns in April ran at twice the rate used in the March estimate. We suggest topping up the provision."<br><small style="color:#747480">Rohan Sen · Tue</small></div>'+
+  '<div class="acts"><button class="btn y" id="appr">Approve</button><button class="btn o" id="askq">Ask a question</button></div></div>';
+  var a2=S.rep?'<div class="panel done-card"><div class="tick">✓</div><h3>Comments sent</h3><p class="vs">Rohan will share the final letter for signature at sign-off.</p></div>':
+  '<div class="panel"><p class="kick">Draft for review</p><h3>Management representation letter</h3><p class="vs" style="margin:6px 0 12px">A letter from your management confirming what you told the auditors. Signed at the end of the audit.</p>'+
+  '<div class="ex"><div class="doc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><b>4 pages · 2 changes since the last draft</b><br>Changes are highlighted for you.</div></div>'+
+  '<div class="acts"><button class="btn o" id="rep">Mark as reviewed</button></div></div>';
+  return '<h1 class="v">Approvals</h1><p class="vs">Decisions only you can make, each with a short summary and its impact.</p><div class="ap">'+a1+a2+'</div>';
+}
+
+/* ---------- auditor ---------- */
+function vEngage(){
+  var acc=Object.keys(S.acc).length;
+  return '<h1 class="v">Northwind Foods · FY 2026-27</h1><p class="vs">Fieldwork, day 6 of 10. Client requests are checked on their side before they reach you.</p>'+
+  '<div class="kpis"><div class="kpi"><small>Requests raised</small><b>244</b><span class="d">'+(212+acc)+' closed</span></div><div class="kpi"><small>Accepted first time</small><b>'+(84+acc)+'%</b><span class="d">▲ from 61% last year</span></div><div class="kpi"><small>Average days to close</small><b>2.1</b><span class="d">▼ from 5.4 days</span></div><div class="kpi"><small>Blocking fieldwork</small><b>'+blocking()+'</b><small>'+(blocking()?"With the client now":"Nothing blocking")+'</small></div></div>'+
+  '<div class="stages"><div class="done"><b>Planning ✓</b>Sep</div><div class="done"><b>Interim ✓</b>Nov</div><div class="now"><b>Fieldwork</b>6 of 10 days</div><div><b>Review</b>from 6 Jan</div><div><b>Sign-off</b>target 20 Jan</div></div>'+
+  '<div class="panel" style="margin-top:6px"><p class="kick">What the client sees</p><p style="margin:0 0 12px">The same live view, from their side: what is blocking, who owns it and what "done" looks like. No email chains, no lost attachments.</p><div class="acts"><button class="btn" data-av="review">Open review queue</button><button class="btn o" data-av="raise">Raise a clear request</button></div></div>';
+}
+function vReview(){
+  var rows=[];
+  if(S.video==="sent")rows.push(row("V","Stock count video, Nashik Bay 4","Ravi Patil · on site · 1:58","Time + place stamped · 4 of 4 checks"));
+  Object.keys(S.sent).forEach(function(k){rows.push(row(k,REQ[k].t.split(",")[0],REQ[k].owner+" · "+k,"Checked before sending"))});
+  rows.push(row("R-099","Bank confirmations, 3 banks","Anil (Treasury) · R-099","Checked before sending"));
+  rows.push(row("R-102","Fixed asset additions over ₹5 lakh","Sunil (Finance) · R-102","Checked before sending"));
+  var vid=S.video==="sent"&&!S.acc.V?'<div class="panel" style="margin-bottom:12px"><p class="kick">New · on-site evidence</p><div class="ev" style="grid-template-columns:1fr 260px"><div class="vid">'+racks()+'<span class="play" aria-hidden="true">▶</span><span class="stamp">25 Dec 2026 · 10:42 IST · Nashik WH</span></div><div><b>Stock count, Bay 4</b><p class="vs" style="margin:4px 0 10px">Recorded by Ravi Patil, 19.99° N, 73.79° E. Racks A to D counted, count sheet signed.</p><div class="acts"><button class="btn y" data-acc="V">Accept as evidence</button><button class="btn o">Query</button></div></div></div></div>':'';
+  if(S.video!=="sent")vid='<div class="panel" style="margin-bottom:12px"><p class="kick">On-site evidence</p><p style="margin:0">Waiting for Ravi\'s stock count video from Nashik. It arrives here, stamped and checked, the moment he sends it.</p></div>';
+  return '<h1 class="v">Review queue</h1><p class="vs">Uploads arrive already checked for period, pages and totals. You review the substance.</p>'+vid+
+  '<div class="queue"><h3>Uploads to review</h3>'+rows.join("")+'</div>';
+  function row(id,t,s,c){var a=S.acc[id];return '<div class="row"><div><b>'+esc(t)+'</b><small>'+esc(s)+'</small></div><div><span class="tag ok">✓ '+esc(c)+'</span></div><div>'+(a?'<span class="tag ok">Accepted</span>':'<button class="btn o" data-acc="'+id+'">Accept</button>')+'</div></div>'}
+}
+function vRaise(){
+  if(S.rsent)return '<h1 class="v">Raise a request</h1><div class="panel done-card"><div class="tick">✓</div><h3>Request R-145 sent to Northwind</h3><p class="vs">It shows on Meera\'s overview with your example attached. Owner suggested: Kavya (AR).</p><button class="btn o" id="again">Raise another</button></div>';
+  var c=S.clar,score=2+(c.per?1:0)+(c.ex?1:0),full=score===4;
+  return '<h1 class="v">Raise a request</h1><p class="vs">The request can\'t be sent until it says what "done" looks like. Clear asks come back right the first time.</p>'+
+  '<div class="ev"><div class="panel form"><label for="f1">What do you need?</label><input id="f1" value="Credit notes issued after year end">'+
+  '<label for="f2">Why do you need it? (shown to the client)</label><textarea id="f2">To check that sales returned in April were provided for in the year-end accounts.</textarea>'+
+  '<label for="f3">Period</label><select id="f3"><option value="">Choose a period…</option><option'+(c.per?' selected':'')+'>1 Apr 2027 to 31 May 2027</option></select>'+
+  '<label>Format</label><input value="Credit note register export (Excel) plus PDFs over ₹1 lakh">'+
+  '<label>Example of an accepted answer</label>'+(c.ex?'<div class="ex" style="margin:0"><div class="doc" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><b>CN_register_example.xlsx</b><br>From last year\'s file</div></div>':'<button class="btn o" id="addex">Attach last year\'s example</button>')+
+  '<div style="margin-top:16px"><button class="btn y" id="rsend" '+(full?'':'disabled')+'>Send to client</button></div></div>'+
+  '<div class="meter" aria-live="polite"><h4>Clarity check · '+score+' of 4</h4><div class="bar'+(full?' full':'')+'"><i class="on"></i><i class="on"></i><i class="'+(score>2?"on":"")+'"></i><i class="'+(score>3?"on":"")+'"></i></div><ul>'+
+  '<li>✓ Plain-language ask</li><li>✓ Reason the client can understand</li><li>'+(c.per?'✓':'○')+' A clear period</li><li>'+(c.ex?'✓':'○')+' An example of "done"</li></ul><p class="note">From client feedback: vague requests are the top source of follow-ups.</p></div></div>';
+}
+
+/* ---------- phone flows (Ravi on site, Meera on the go, Rohan review) ---------- */
+function phone(el,mini){
+  var p=S.ph,h;
+  var top='<div class="ph-top"><span class="wm"><i aria-hidden="true"></i>Audit Live</span><small>Unofficial concept</small></div>';
+  var tabs=mini?'':'<nav class="tabs" aria-label="Phone sections"><button data-tab="today" class="'+(p.tab==="today"?"on":"")+'">Meera · Today</button><button data-tab="site" class="'+(p.tab==="site"?"on":"")+'">Ravi · On site</button><button data-tab="rev" class="'+(p.tab==="rev"?"on":"")+'">Rohan · Review</button></nav>';
+  var tab=mini?"site":p.tab;
+  if(tab==="site"){
+    if(S.video==="sent"&&p.step!=="sent")p.step="sent";
+    if(p.step==="brief")h='<div class="ph-b"><p class="kick">Proof requested · due today 6 PM</p><h2>Record the stock count, Bay 4, Nashik warehouse</h2><b style="font-size:12.5px">Show these in one video</b>'+
+      li("","Bay sign and rack numbers")+li("","Pallets counted on racks A to D")+li("","Count sheet with your signature")+
+      '<div class="tip">Walk slowly and keep each label in frame for 2 seconds. Time and location are added for you.</div></div><div class="ph-f"><button class="btn y" data-p="rec">Start recording</button><button class="btn o">Take photos instead</button></div>';
+    else if(p.step==="rec")h='<div class="ph-b"><div class="cam"><div class="vid">'+racks().replace(/left:74%/,'left:74%;opacity:.25')+'</div><span class="rec"><i></i>REC 0:'+(p.t<10?"0":"")+p.t+'</span><span class="guide">Next: show rack '+(p.t<4?"A":p.t<8?"B":"C")+'</span><div class="prog"><i style="width:'+Math.min(100,p.t*8)+'%"></i></div></div>'+
+      li(p.t>2?"on":"","Bay sign and rack numbers")+li(p.t>8?"on":"","Pallets counted on racks A to D")+li("","Count sheet with your signature")+'</div><div class="ph-f"><button class="btn" data-p="stop">Stop recording</button></div>';
+    else if(p.step==="check")h='<div class="ph-b"><div class="cam" style="height:200px"><div class="vid">'+racks().replace(/left:74%/,'left:74%;opacity:.25')+'<span class="play">▶</span></div><span class="stamp">25 Dec 2026 · 10:42 · Nashik WH</span></div><p class="kick">Quick check · AI-assisted</p>'+
+      li("on","Bay sign visible")+li("on","Racks A, B and C counted")+li("w","<b>Rack D not seen.</b> Add a 10-second clip?")+li("on","Count sheet signed")+'</div><div class="ph-f"><button class="btn y" data-p="addd">Add rack D clip</button><button class="btn o" data-p="send">Send as is, with a note</button></div>';
+    else if(p.step==="checked")h='<div class="ph-b"><div class="cam" style="height:200px"><div class="vid">'+racks()+'<span class="play">▶</span></div><span class="stamp">25 Dec 2026 · 10:44 · Nashik WH · 1:58</span></div><p class="kick">Quick check · AI-assisted</p>'+
+      li("on","Bay sign visible")+li("on","Racks A to D counted")+li("on","Count sheet signed")+'<div class="tip">All set. Your video goes straight to Meera and the audit team.</div></div><div class="ph-f"><button class="btn y" data-p="send">Send video</button></div>';
+    else h='<div class="ph-b" style="text-align:center;padding-top:60px"><div class="tick">✓</div><h2>Sent. Thanks, Ravi.</h2><p class="vs">Meera and the audit team have it, stamped 10:44 at Nashik WH. Nothing else is due from you today.</p></div><div class="ph-f"><button class="btn o" data-p="again">Back to my tasks</button></div>';
+  }else if(tab==="today"){
+    var bl=blocking();
+    h='<div class="ph-b"><p class="kick">Fieldwork · day 6 of 10</p><h2>'+(bl?bl+" item"+(bl>1?"s are":" is")+" blocking":"Nothing is blocking")+'</h2>'+
+    (S.approved?'':'<div class="pcard blk"><b>Approve adjustment</b><small>Provision for returns · ₹18.4 lakh. Returns in April ran 2× the estimate.</small><div class="acts"><button class="btn y" data-p="appr">Approve</button><button class="btn o">Ask</button></div></div>')+
+    (S.sent["R-114"]?'':'<div class="pcard blk"><b>Bank statements · Anil</b><small>March is missing for one account</small><div class="acts"><button class="btn o" data-p="nudge">Nudge Anil</button></div></div>')+
+    (S.video==="sent"?'<div class="pcard"><b>Stock count video · Ravi</b><small><span class="tag i">In review</span> sent from Nashik</small></div>':'<div class="pcard blk"><b>Stock count video · Ravi</b><small>Recording on site, Nashik</small></div>')+
+    '<p class="note">'+(212+Object.keys(S.sent).length+(S.approved?1:0))+' done · 14 with you · 6 proofs · '+(S.approved?2:3)+' approvals</p></div>';
+  }else{
+    h='<div class="ph-b"><p class="kick">Rohan Sen · auditor</p><h2>Review on the go</h2>'+
+    (S.video==="sent"?(S.acc.V?'<div class="pcard"><b>Stock count, Bay 4</b><small><span class="tag ok">Accepted</span> as evidence</small></div>':'<div class="pcard blk"><div class="cam" style="height:150px;margin:-12px -12px 10px"><div class="vid">'+racks()+'<span class="play">▶</span></div><span class="stamp">10:44 · Nashik WH</span></div><b>Stock count, Bay 4</b><small>Ravi Patil · 4 of 4 checks</small><div class="acts"><button class="btn y" data-acc="V">Accept</button><button class="btn o">Query</button></div></div>'):
+      '<div class="pcard"><b>Stock count, Bay 4</b><small>Waiting for Ravi. Try "Ravi · On site".</small></div>')+
+    '<div class="pcard"><b>Bank confirmations, 3 banks</b><small><span class="tag ok">✓ Checked before sending</span></small></div></div>';
+  }
+  el.innerHTML='<div class="ph">'+(mini?'':top)+h+tabs+'</div>';
+  if(mini)el.querySelector(".ph").insertAdjacentHTML("afterbegin",top);
+  el.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){p.tab=b.dataset.tab;render()}});
+  el.querySelectorAll("[data-p]").forEach(function(b){b.onclick=function(){pact(b.dataset.p)}});
+  el.querySelectorAll("[data-acc]").forEach(function(b){b.onclick=function(){S.acc[b.dataset.acc]=1;toast("Accepted as audit evidence");render()}});
+  function li(s,t){return '<div class="li"><span class="box '+s+'">'+(s==="on"?"✓":s==="w"?"!":"")+'</span><span>'+t+'</span></div>'}
+}
+var recT;
+function pact(a){var p=S.ph;
+  if(a==="rec"){p.step="rec";p.t=0;clearInterval(recT);recT=setInterval(function(){p.t++;if(p.t>=12){clearInterval(recT);p.step="check"}render()},350);render()}
+  else if(a==="stop"){clearInterval(recT);p.step="check";render()}
+  else if(a==="addd"){p.step="checked";toast("Rack D clip added");render()}
+  else if(a==="send"){S.video="sent";p.step="sent";toast("Video sent to Meera and the audit team");render()}
+  else if(a==="again"){render()}
+  else if(a==="appr"){approve()}
+  else if(a==="nudge"){toast("Nudge sent to Anil")}
+}
+function approve(){
+  var m=document.createElement("div");m.className="mask";
+  m.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><h3 id="mt">Approve ₹18.4 lakh provision?</h3><p class="vs">You approve as <b>Meera Iyer, Financial Controller</b>. This is logged with your name and the time, and Rohan is told.</p><div class="acts"><button class="btn y" id="ok">Approve</button><button class="btn o" id="no">Cancel</button></div></div>';
+  document.body.appendChild(m);m.querySelector("#ok").focus();
+  m.querySelector("#no").onclick=function(){m.remove()};
+  m.querySelector("#ok").onclick=function(){m.remove();S.approved=true;toast("Approved. Rohan has been told.");render()};
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.body.classList.toggle("phone-only",narrow());
+  if(narrow()){phone($("#P"),false);return}
+  $("#rc").classList.toggle("on",S.role==="client");$("#ra").classList.toggle("on",S.role==="auditor");
+  $("#rc").setAttribute("aria-selected",S.role==="client");$("#ra").setAttribute("aria-selected",S.role==="auditor");
+  nav();
+  var m=$("#main"),v=S.role==="client"?S.view:S.aview;
+  m.innerHTML=S.role==="client"?({overview:vOverview,requests:vRequests,evidence:vEvidence,approvals:vApprovals}[v])():({engage:vEngage,review:vReview,raise:vRaise}[v])();
+  if(v==="evidence"&&S.role==="client")phone($("#mini"),true);
+  m.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){if(REQ[b.dataset.id])S.req=b.dataset.id;go(b.dataset.go)}});
+  m.querySelectorAll("[data-req]").forEach(function(b){b.onclick=function(){S.req=b.dataset.req;render()}});
+  m.querySelectorAll("[data-av]").forEach(function(b){b.onclick=function(){go(b.dataset.av)}});
+  m.querySelectorAll("[data-acc]").forEach(function(b){b.onclick=function(){S.acc[b.dataset.acc]=1;toast("Accepted as audit evidence");render()}});
+  var on=function(id,f){var e=document.getElementById(id);if(e)e.onclick=f};
+  on("showb",function(){S.req="R-114";go("requests")});
+  on("drop",function(){upload(S.req)});
+  on("fix",function(){S.fixed[S.req]=1;toast("March statement added and checked");render()});
+  on("sendnote",function(){S.sent[S.req]=1;toast("Sent with a note about March");render()});
+  on("send",function(){S.sent[S.req]=1;toast("Sent to Rohan. Checked first.");render()});
+  on("appr",approve);
+  on("askq",function(){toast("Question sent to Rohan in the thread")});
+  on("rep",function(){S.rep=true;toast("Marked as reviewed");render()});
+  on("addex",function(){S.clar.ex=true;render()});
+  on("rsend",function(){S.rsent=true;toast("Request sent to Northwind");render()});
+  on("again",function(){S.rsent=false;S.clar={};render()});
+  var sel=document.getElementById("f3");if(sel)sel.onchange=function(){S.clar.per=!!sel.value;render()};
+}
+document.querySelectorAll("[data-role]").forEach(function(b){b.onclick=function(){S.role=b.dataset.role;render();post()}});
+window.addEventListener("resize",function(){var n=narrow();if(n!==render.n){render.n=n;render()}});
+
+/* ---------- tour hooks ---------- */
+function step(s){
+  clearInterval(recT);
+  if(s==="reset"){reset();render();return}
+  if(narrow()){var map={overview:"today",request:"today",approve:"today",onsite:"site",auditor:"rev"};S.ph.tab=map[s]||"today";if(s==="onsite"&&S.video!=="sent")S.ph.step="brief";render();return}
+  if(s==="overview"){S.role="client";S.view="overview"}
+  else if(s==="request"){S.role="client";S.view="requests";S.req="R-114"}
+  else if(s==="onsite"){S.role="client";S.view="evidence";if(S.video!=="sent")S.ph.step="brief"}
+  else if(s==="approve"){S.role="client";S.view="approvals"}
+  else if(s==="auditor"){S.role="auditor";S.aview="review"}
+  render();$("#main").scrollTop=0;
+}
+window.addEventListener("message",function(e){if(e.origin!==location.origin)return;var d=e.data;if(d&&d.al==="go")step(d.step)});
+var v0=Q.get("view");render.n=narrow();
+if(v0)step(v0);else render();
+})();
+</script>
+</body>
+</html>
